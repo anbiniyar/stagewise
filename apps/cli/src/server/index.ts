@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { oauthManager } from '../auth/oauth.js';
 import { log } from '../utils/logger.js';
-import { loadAndInitializeAgent, getAgentInstance } from './agent-loader.js';
+import { loadAndInitializeAgent, loadAndInitializeClaudeAgent, getAgentInstance } from './agent-loader.js';
 import {
   loadPlugins,
   generatePluginImportMapEntries,
@@ -236,28 +236,41 @@ export const getServer = async () => {
 
     if (!config.bridgeMode) {
       try {
-        // Get access token for agent
-        const token = await oauthManager.getToken();
-        if (token) {
-          // Load and initialize agent using the loader module
-          // This will register agent routes at /stagewise-toolbar-app/server/*
-          const agentResult = await loadAndInitializeAgent(
-            token.accessToken,
-            token.refreshToken,
-          );
-          if (agentResult.success && agentResult.wss) {
-            agentWss = agentResult.wss;
-            log.debug('Received websocket server from agent loader');
-            agentWsPath = '/stagewise-toolbar-app/karton';
-            log.debug(
-              `Agent WebSocket server configured for path: ${agentWsPath}`,
-            );
+        // Check which agent type to use
+        if (config.agentType === 'claude') {
+          // Load Claude Code agent (no authentication required)
+          log.info('Starting Claude Code agent...');
+          const claudeResult = await loadAndInitializeClaudeAgent();
+          if (claudeResult.success) {
+            log.info(`Claude Code agent running on port ${claudeResult.port}`);
+            log.info('The stagewise toolbar will auto-discover this agent.');
+          } else {
+            log.warn('Failed to start Claude Code agent');
           }
         } else {
-          log.debug(
-            'Agent server not initialized - no authentication token available',
-          );
-          log.debug('Run "stagewise auth login" to enable agent functionality');
+          // Load Stagewise agent (default, requires authentication)
+          const token = await oauthManager.getToken();
+          if (token) {
+            // Load and initialize agent using the loader module
+            // This will register agent routes at /stagewise-toolbar-app/server/*
+            const agentResult = await loadAndInitializeAgent(
+              token.accessToken,
+              token.refreshToken,
+            );
+            if (agentResult.success && agentResult.wss) {
+              agentWss = agentResult.wss;
+              log.debug('Received websocket server from agent loader');
+              agentWsPath = '/stagewise-toolbar-app/karton';
+              log.debug(
+                `Agent WebSocket server configured for path: ${agentWsPath}`,
+              );
+            }
+          } else {
+            log.debug(
+              'Agent server not initialized - no authentication token available',
+            );
+            log.debug('Run "stagewise auth login" to enable agent functionality');
+          }
         }
       } catch (error) {
         log.error(

@@ -330,6 +330,9 @@ importers:
       '@stagewise/api-client':
         specifier: 1.4.0
         version: 1.4.0(typescript@5.9.2)
+      '@stagewise/claude-code-extension':
+        specifier: workspace:*
+        version: link:../claude-code-extension
       '@stagewise/karton':
         specifier: workspace:*
         version: link:../../packages/karton

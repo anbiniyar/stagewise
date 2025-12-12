@@ -4,11 +4,13 @@ import configResolver from '@/config/index.js';
 import { Agent } from '@stagewise/agent-client';
 import { ClientRuntimeNode } from '@stagewise/agent-runtime-node';
 import { analyticsEvents } from '@/utils/telemetry.js';
+import { ClaudeCodeAgentService } from '@stagewise/claude-code-extension';
 
 let agentInstance: Agent | null = null;
+let claudeAgentInstance: ClaudeCodeAgentService | null = null;
 
 /**
- * Loads and initializes the agent server
+ * Loads and initializes the Stagewise agent server
  */
 export async function loadAndInitializeAgent(
   accessToken: string,
@@ -83,6 +85,35 @@ export async function loadAndInitializeAgent(
   }
 }
 
+/**
+ * Loads and initializes the Claude Code agent server
+ */
+export async function loadAndInitializeClaudeAgent(): Promise<{ success: boolean; port?: number }> {
+  try {
+    claudeAgentInstance = ClaudeCodeAgentService.getInstance({
+      name: 'Claude Code',
+      description: 'AI Assistant powered by Claude Code CLI',
+    });
+
+    const { port } = await claudeAgentInstance.initialize();
+
+    log.info(`Claude Code agent started on port ${port}`);
+
+    return {
+      success: true,
+      port,
+    };
+  } catch (error) {
+    log.error(
+      `Failed to initialize Claude Code agent: ${error instanceof Error ? error.message : 'Unknown error'}`,
+    );
+    if (error instanceof Error && error.stack) {
+      log.debug(`Stack trace: ${error.stack}`);
+    }
+    return { success: false };
+  }
+}
+
 export function shutdownAgent(): void {
   if (agentInstance?.shutdown) {
     try {
@@ -96,8 +127,24 @@ export function shutdownAgent(): void {
   }
   // Clear the instance reference
   agentInstance = null;
+
+  if (claudeAgentInstance?.shutdown) {
+    try {
+      claudeAgentInstance.shutdown();
+      log.debug('Claude Code agent shut down successfully');
+    } catch (error) {
+      log.error(
+        `Error shutting down Claude Code agent: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+  claudeAgentInstance = null;
 }
 
 export function getAgentInstance(): any {
   return agentInstance;
+}
+
+export function getClaudeAgentInstance(): ClaudeCodeAgentService | null {
+  return claudeAgentInstance;
 }

@@ -90,6 +90,7 @@ export class ConfigResolver {
         autoPlugins: false, // Disabled in bridge mode
         plugins: [],
         eddyMode: configFile?.eddyMode,
+        agentType: args.agentType,
       };
 
       return this.config;
@@ -171,10 +172,10 @@ export class ConfigResolver {
       // In silent mode, telemetry will use the default level (anonymous)
     }
 
-    // Resolve authentication token
+    // Resolve authentication token (not needed for Claude agent)
     let token: string | undefined;
 
-    if (!args.bridgeMode) {
+    if (!args.bridgeMode && args.agentType !== 'claude') {
       // Check if token is provided via CLI argument
       if (args.token) {
         // Token provided via CLI argument, use it directly
@@ -240,6 +241,7 @@ export class ConfigResolver {
       autoPlugins,
       plugins,
       eddyMode: configFile?.eddyMode,
+      agentType: args.agentType,
     };
 
     return this.config;

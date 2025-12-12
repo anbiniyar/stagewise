@@ -38,6 +38,7 @@
     "@stagewise-plugins/vue": "workspace:*",
     "@stagewise/agent-client": "workspace:*",
     "@stagewise/agent-runtime-node": "workspace:*",
+    "@stagewise/claude-code-extension": "workspace:*",
     "@stagewise/api-client": "1.4.0",
     "@stagewise/karton": "workspace:*",
     "@stagewise/toolbar": "workspace:*",

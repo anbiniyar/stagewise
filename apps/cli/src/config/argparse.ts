@@ -52,7 +52,12 @@ program
     '-t, --token <token>',
     'If set, will use the given auth token instead of using or asked for a stored one',
   )
-  .option('-b', 'Bridge mode - will not start the coding agent server');
+  .option('-b', 'Bridge mode - will not start the coding agent server')
+  .option(
+    '--agent <type>',
+    'Agent to use: stagewise (default) or claude (uses Claude Code CLI)',
+    'stagewise',
+  );
 
 // Add auth command with subcommands
 const authCommand = program
@@ -151,6 +156,7 @@ let silent: boolean;
 let verbose: boolean;
 let token: string | undefined;
 let bridgeMode: boolean;
+let agentType: 'stagewise' | 'claude';
 
 // Get options from the main program (global options are available on program)
 const options = program.opts();
@@ -165,6 +171,7 @@ if (commandExecuted === 'auth' || commandExecuted === 'telemetry') {
   verbose = false;
   token = undefined;
   bridgeMode = false;
+  agentType = 'stagewise';
 } else {
   const {
     port: parsedPort,
@@ -174,6 +181,7 @@ if (commandExecuted === 'auth' || commandExecuted === 'telemetry') {
     verbose: parsedVerbose,
     token: parsedToken,
     b: parsedBridgeMode,
+    agent: parsedAgentType,
   } = options as {
     port?: number;
     appPort?: number;
@@ -182,6 +190,7 @@ if (commandExecuted === 'auth' || commandExecuted === 'telemetry') {
     verbose: boolean;
     token?: string;
     b: boolean;
+    agent: string;
   };
 
   // Validate port conflicts
@@ -196,6 +205,7 @@ if (commandExecuted === 'auth' || commandExecuted === 'telemetry') {
   verbose = parsedVerbose;
   token = parsedToken;
   bridgeMode = parsedBridgeMode;
+  agentType = (parsedAgentType === 'claude' ? 'claude' : 'stagewise') as 'stagewise' | 'claude';
 }
 
 // Export the parsed values
@@ -207,6 +217,7 @@ export {
   verbose,
   token,
   bridgeMode,
+  agentType,
   commandExecuted,
   authSubcommand,
   telemetrySubcommand,

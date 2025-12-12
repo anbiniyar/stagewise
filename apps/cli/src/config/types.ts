@@ -27,4 +27,5 @@ export interface Config {
   autoPlugins: boolean;
   plugins: Array<string | { name: string; path?: string; url?: string }>;
   eddyMode?: string;
+  agentType: 'stagewise' | 'claude';
 }
