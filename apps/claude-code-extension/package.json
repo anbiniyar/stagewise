@@ -1,0 +1,35 @@
+{
+  "name": "@stagewise/claude-code-extension",
+  "version": "0.1.0",
+  "description": "Stagewise integration for Claude Code",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "stagewise-claude": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup --config tsup.config.ts",
+    "dev": "tsup --config tsup.config.ts --watch",
+    "clean": "rm -rf dist",
+    "start": "node dist/cli.js",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stagewise/agent-interface": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.2",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3"
+  }
+}
