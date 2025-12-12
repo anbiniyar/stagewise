@@ -40,7 +40,6 @@ const agents: Agent[] = [
     domain: 'claude.com',
     logo: ClaudeCodeLogoImg,
     appName: 'claude',
-    clipboard: true,
   },
   {
     id: 'cursor',
@@ -100,6 +99,8 @@ function getAgentExtensionUrl(agent: Agent) {
     case 'copilot':
     case 'kilocode':
       return 'vscode:extension/stagewise.stagewise-vscode-extension';
+    case 'claude':
+      return 'https://docs.anthropic.com/en/docs/claude-code/getting-started';
     default:
       return `${agent.id}:extension/stagewise.stagewise-vscode-extension`;
   }

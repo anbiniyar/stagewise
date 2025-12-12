@@ -8,8 +8,6 @@ import { buildSimplePrompt } from './prompt-builder.js';
 import { ClaudeBridge, isClaudeCodeAvailable } from './claude-bridge.js';
 import type { ClaudeCodeConfig } from './types.js';
 
-const DEFAULT_PORT = 9100;
-
 export type MessageHandler = (prompt: string, rawMessage: UserMessage) => Promise<void>;
 
 export class ClaudeCodeAgentService {
@@ -44,8 +42,9 @@ export class ClaudeCodeAgentService {
       console.warn('Install Claude Code from: https://claude.ai/code');
     }
 
+    // createAgentServer uses DEFAULT_STARTING_PORT (5746) as default
     this.server = await createAgentServer({
-      port: this.config.port ?? DEFAULT_PORT,
+      port: this.config.port,
       name: this.config.name ?? 'Claude Code',
       description: this.config.description ?? 'AI Assistant powered by Claude Code',
     });

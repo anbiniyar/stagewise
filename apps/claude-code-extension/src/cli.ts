@@ -9,7 +9,7 @@
  *
  * Usage:
  *   stagewise-claude              # Start the bridge server
- *   stagewise-claude --port 9100  # Use a specific port
+ *   stagewise-claude --port 5746  # Use a specific port
  *
  * Prerequisites:
  *   - Claude Code CLI installed (https://claude.ai/code)
@@ -19,8 +19,11 @@
 import { ClaudeCodeAgentService } from './agent-service.js';
 import { isClaudeCodeAvailable } from './claude-bridge.js';
 
+// Default port for stagewise agent discovery (matches @stagewise/agent-interface)
+const DEFAULT_PORT = 5746;
+
 const args = process.argv.slice(2);
-let port = 9100;
+let port: number | undefined;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--port' && args[i + 1]) {
@@ -39,7 +42,7 @@ Usage:
   stagewise-claude [options]
 
 Options:
-  --port <number>  Port to listen on (default: 9100)
+  --port <number>  Port to listen on (default: ${DEFAULT_PORT})
   --help, -h       Show this help message
 
 Prerequisites:
@@ -50,7 +53,7 @@ The server will be discoverable by the stagewise toolbar at:
   http://localhost:<port>/stagewise/info
 
 Example:
-  stagewise-claude --port 9100
+  stagewise-claude --port ${DEFAULT_PORT}
 `);
     process.exit(0);
   }
